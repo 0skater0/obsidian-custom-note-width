@@ -162,7 +162,7 @@ The report is written to `diagnostics.json` in the plugin folder, copied to your
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, code style, and the PR process.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, code style, and the PR process. AI-assisted issues and PRs are welcome if you say so and check the result yourself, see [AI-assisted contributions](CONTRIBUTING.md#ai-assisted-contributions).
 
 ## License
 
