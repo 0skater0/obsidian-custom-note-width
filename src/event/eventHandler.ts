@@ -54,8 +54,8 @@ export default class EventHandler
 			if (slider) slider.setCssStyles({ width: `${this.plugin.settingsManager.DEFAULT_SETTINGS.sliderWidth}px` });
 		}
 
-		// Re-apply width for the current leaf using synchronous resolution.
-		this.plugin.noteWidthManager.applyWidthForLeaf();
+		// The same resize can affect several split panes.
+		this.plugin.noteWidthManager.refreshPaneWidths();
 	};
 
 	/**
@@ -100,14 +100,14 @@ export default class EventHandler
 		this.plugin.diagnosticsLog.recordEvent("layoutChange");
 		this.plugin.noteWidthManager.cleanupViewOnlyWidths();
 		if (this.layoutChangeSuppressed) return;
-		this.plugin.noteWidthManager.applyWidthForLeaf();
+		this.plugin.noteWidthManager.refreshPaneWidths();
 		// Re-apply via rAF: split panes and sidebar toggles remount leaf
 		// containers, and Obsidian may set --file-line-width on the fresh
 		// container after this handler returns. rAF runs after all synchronous
 		// code but before the browser paints, so we win the last-write race.
 		window.requestAnimationFrame(() =>
 		{
-			this.plugin.noteWidthManager.applyWidthForLeaf();
+			this.plugin.noteWidthManager.refreshPaneWidths();
 		});
 	};
 
@@ -167,12 +167,8 @@ export default class EventHandler
 		}
 		else
 		{
-			// Global: save default width + unit to settings
-			void this.plugin.settingsManager.saveSettings({
-				...this.plugin.settingsManager.settings,
-				defaultWidth: wv.value,
-				defaultWidthUnit: wv.unit,
-			});
+			// Edit the current pane's default band, or the single default if disabled.
+			void this.plugin.noteWidthManager.changeDefaultNoteWidth(wv);
 		}
 	}
 

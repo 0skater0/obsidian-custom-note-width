@@ -1,9 +1,11 @@
-import { App, PluginSettingTab, Setting, ToggleComponent, Notice } from "obsidian";
+import { App, PluginSettingTab, Setting, ToggleComponent, DropdownComponent, Notice } from "obsidian";
 import type CustomNoteWidth from "src/main";
 import DonationButton from "src/settings/donationButton";
 import YamlFrontMatterProcessor from "src/note/yamlFrontMatterProcessor";
 import ProgressBarModal from "src/modals/progressBarModal";
 import ResetOverridesModal from "src/modals/resetOverridesModal";
+import { normalizePaneThresholdPercent, MIN_PANE_THRESHOLD_PERCENT, MAX_PANE_THRESHOLD_PERCENT } from "src/utility/responsiveWidth";
+import { validateWidth } from "src/utility/utilities";
 import { PLUGIN_NAME } from "src/utility/constants";
 import { t, setLocaleOverride, SUPPORTED_LOCALES } from "src/i18n/i18n";
 import { WidthUnit, UNIT_CONFIGS, VALID_UNITS, UNIT_ABSOLUTE_BOUNDS, ControlMode, PerNoteMode, PillsPreset, StatusBarValueDisplay, VALID_STATUS_BAR_VALUE_DISPLAYS } from "src/utility/config";
@@ -303,50 +305,126 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 
 		// --- Width Section ---
 
-		// Default width unit selector
+		const settingsManager = this.plugin.settingsManager;
+		const responsive = settingsManager.settings.enableResponsiveWidth;
+
 		new Setting(containerEl)
-			.setName(t("settings.default_width_unit.name"))
-			.setDesc(t("settings.default_width_unit.desc"))
-			.addDropdown((dropdown) =>
+			.setName(t("settings.responsive_width.name"))
+			.setDesc(t("settings.responsive_width.desc"))
+			.addToggle((toggle) =>
 			{
-				for (const unit of VALID_UNITS)
+				toggle.setValue(responsive).onChange(async (enabled) =>
 				{
-					dropdown.addOption(unit, unit);
-				}
-				dropdown.setValue(this.plugin.settingsManager.getDefaultWidthUnit());
-				dropdown.onChange(async (value) =>
-				{
-					const newUnit = value as WidthUnit;
-					const config = this.plugin.settingsManager.getUnitConfig(newUnit);
-					let currentWidth = this.plugin.settingsManager.getDefaultWidth();
-
-					// Clamp to new unit's range
-					if (currentWidth < config.min || currentWidth > config.max)
-					{
-						currentWidth = config.defaultValue;
-					}
-
-					await this.plugin.settingsManager.saveSettings({
-						...this.plugin.settingsManager.settings,
-						defaultWidthUnit: newUnit,
-						defaultWidth: currentWidth,
-					});
-					this.plugin.uiManager.updateUI();
+					await settingsManager.saveSettings({ ...settingsManager.settings, enableResponsiveWidth: enabled });
 					this.redrawKeepingScroll();
+					this.plugin.noteWidthManager.refreshPaneWidths();
 				});
 			});
+
+		new Setting(containerEl)
+			.setName(t("settings.responsive_breakpoint.name"))
+			.setDesc(t("settings.responsive_breakpoint.desc", { min: MIN_PANE_THRESHOLD_PERCENT, max: MAX_PANE_THRESHOLD_PERCENT }))
+			.addText((text) =>
+			{
+				text.inputEl.type = "number";
+				text.inputEl.min = String(MIN_PANE_THRESHOLD_PERCENT);
+				text.inputEl.max = String(MAX_PANE_THRESHOLD_PERCENT);
+				text.setValue(String(settingsManager.settings.responsiveThresholdPercent));
+				text.inputEl.addEventListener("change", () =>
+				{
+					const number = text.inputEl.valueAsNumber;
+					const breakpoint = Number.isFinite(number)
+						? normalizePaneThresholdPercent(number)
+						: settingsManager.settings.responsiveThresholdPercent;
+					text.setValue(String(breakpoint));
+					void settingsManager.saveSettings({ ...settingsManager.settings, responsiveThresholdPercent: breakpoint })
+						.then(() => this.plugin.noteWidthManager.refreshPaneWidths());
+				});
+			});
+
+		if (responsive)
+		{
+			const { narrowWidthUnit } = settingsManager.settings;
+			const narrowRange = settingsManager.getUnitConfig(narrowWidthUnit);
+			const narrowWidth = validateWidth(settingsManager.settings.narrowWidth, narrowWidthUnit, narrowRange);
+			new Setting(containerEl)
+				.setName(t("settings.narrow_width.name"))
+				.setDesc(t("settings.narrow_width.desc", { min: narrowRange.min, max: narrowRange.max, unit: narrowWidthUnit }))
+				.addText((text) =>
+				{
+					text.inputEl.type = "number";
+					text.inputEl.min = String(narrowRange.min);
+					text.inputEl.max = String(narrowRange.max);
+					text.setValue(String(narrowWidth));
+					text.inputEl.addEventListener("change", () =>
+					{
+						const number = text.inputEl.valueAsNumber;
+						const next = Number.isFinite(number) ? validateWidth(number, narrowWidthUnit, narrowRange) : narrowWidth;
+						text.setValue(String(next));
+						void settingsManager.saveSettings({ ...settingsManager.settings, narrowWidth: next })
+							.then(() => this.plugin.noteWidthManager.refreshPaneWidths());
+					});
+				})
+				.addDropdown((dropdown) =>
+				{
+					for (const unit of VALID_UNITS) dropdown.addOption(unit, unit);
+					dropdown.setValue(narrowWidthUnit).onChange(async (value) =>
+					{
+						const unit = value as WidthUnit;
+						const range = settingsManager.getUnitConfig(unit);
+						const current = settingsManager.settings.narrowWidth;
+						const next = current < range.min || current > range.max ? range.defaultValue : current;
+						await settingsManager.saveSettings({ ...settingsManager.settings, narrowWidthUnit: unit, narrowWidth: next });
+						this.plugin.noteWidthManager.refreshPaneWidths();
+						this.redrawKeepingScroll();
+					});
+				});
+		}
+
+		const addDefaultWidthUnit = (dropdown: DropdownComponent): void =>
+		{
+			for (const unit of VALID_UNITS) dropdown.addOption(unit, unit);
+			dropdown.setValue(settingsManager.getDefaultWidthUnit());
+			dropdown.onChange(async (value) =>
+			{
+				const unit = value as WidthUnit;
+				const config = settingsManager.getUnitConfig(unit);
+				const current = settingsManager.getDefaultWidth();
+				const next = current < config.min || current > config.max ? config.defaultValue : current;
+				await settingsManager.saveSettings({ ...settingsManager.settings, defaultWidthUnit: unit, defaultWidth: next });
+				this.plugin.uiManager.updateUI();
+				this.redrawKeepingScroll();
+			});
+		};
+		if (!responsive)
+		{
+			new Setting(containerEl)
+				.setName(t("settings.default_width_unit.name"))
+				.setDesc(t("settings.default_width_unit.desc"))
+				.addDropdown(addDefaultWidthUnit);
+		}
 
 		// Default width setting (always visible)
 		{
 			const unit = this.plugin.settingsManager.getDefaultWidthUnit();
 			const config = this.plugin.settingsManager.getUnitConfig(unit);
 
-			new Setting(containerEl)
-				.setName(t("settings.default_width.name"))
+			const defaultWidthSetting = new Setting(containerEl)
+				.setName(t(responsive ? "settings.wide_width.name" : "settings.default_width.name"))
 				.setDesc(t("settings.default_width.desc", { unit, min: config.min, max: config.max }))
 				.addText((text) =>
+				{
+					if (responsive)
+					{
+						text.inputEl.type = "number";
+						text.inputEl.min = String(config.min);
+						text.inputEl.max = String(config.max);
+					}
+					else
+					{
+						text.setPlaceholder(config.defaultValue.toString());
+					}
 					text
-						.setPlaceholder(config.defaultValue.toString())
 						.setValue(this.plugin.settingsManager.getDefaultWidth().toString())
 						.onChange(async (value) =>
 						{
@@ -387,8 +465,10 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 									defaultWidth: defaultWidth
 								});
 							}
+							if (responsive) this.plugin.noteWidthManager.refreshPaneWidths();
 						})
-				);
+				});
+			if (responsive) defaultWidthSetting.addDropdown(addDefaultWidthUnit);
 		}
 
 		// --- Range Section ---
@@ -459,7 +539,7 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 					// Discard any session-only widths so the frontmatter is
 					// authoritative again as soon as per-note mode is toggled.
 					this.plugin.noteWidthManager.clearAllViewOnlyWidths();
-					this.plugin.noteWidthManager.applyWidthForLeaf();
+					this.plugin.noteWidthManager.refreshPaneWidths();
 					this.redrawKeepingScroll();
 				});
 			});
@@ -488,7 +568,7 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 						// visible immediately without a stale value shadowing
 						// the frontmatter (or a local override).
 						this.plugin.noteWidthManager.clearAllViewOnlyWidths();
-						this.plugin.noteWidthManager.applyWidthForLeaf();
+						this.plugin.noteWidthManager.refreshPaneWidths();
 						this.redrawKeepingScroll();
 					});
 				});
@@ -519,7 +599,7 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 									await this.plugin.settingsManager.clearLocalOverride(path);
 								}
 								new Notice(t("notice.local_overrides_cleared", { count: paths.length }));
-								this.plugin.noteWidthManager.applyWidthForLeaf();
+								this.plugin.noteWidthManager.refreshPaneWidths();
 							}).open();
 						});
 					});
@@ -594,7 +674,7 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 						...this.plugin.settingsManager.settings,
 						enableCodeBlockWidth: value,
 					});
-					this.plugin.noteWidthManager.applyWidthForLeaf();
+					this.plugin.noteWidthManager.refreshPaneWidths();
 					this.redrawKeepingScroll();
 				});
 			});
@@ -628,7 +708,7 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 							codeBlockWidthUnit: newUnit,
 							codeBlockWidth: currentWidth,
 						});
-						this.plugin.noteWidthManager.applyWidthForLeaf();
+						this.plugin.noteWidthManager.refreshPaneWidths();
 						this.redrawKeepingScroll();
 					});
 				});
@@ -673,7 +753,7 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 									...this.plugin.settingsManager.settings,
 									codeBlockWidth: width,
 								});
-								this.plugin.noteWidthManager.applyWidthForLeaf();
+								this.plugin.noteWidthManager.refreshPaneWidths();
 							})
 					);
 			}
@@ -694,7 +774,7 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 							...this.plugin.settingsManager.settings,
 							codeBlockWidthModes: updated,
 						});
-						this.plugin.noteWidthManager.applyWidthForLeaf();
+						this.plugin.noteWidthManager.refreshPaneWidths();
 					});
 				});
 
@@ -711,7 +791,7 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 							...this.plugin.settingsManager.settings,
 							codeBlockWidthModes: updated,
 						});
-						this.plugin.noteWidthManager.applyWidthForLeaf();
+						this.plugin.noteWidthManager.refreshPaneWidths();
 					});
 				});
 
@@ -728,7 +808,7 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 							...this.plugin.settingsManager.settings,
 							codeBlockWidthModes: updated,
 						});
-						this.plugin.noteWidthManager.applyWidthForLeaf();
+						this.plugin.noteWidthManager.refreshPaneWidths();
 					});
 				});
 		}

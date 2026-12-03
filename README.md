@@ -53,6 +53,12 @@ The plugin modifies Obsidian's `--file-line-width` CSS variable. Control it thre
 
 Switch units via the unit label next to the slider/value (slider mode) or inside a preset editor (pills mode).
 
+### Responsive note width
+
+Enable **Responsive note width** in the plugin settings to use different defaults in wide and narrow panes. The breakpoint compares each note pane to the available width of its window’s current display. With a 60% breakpoint and a display that has 1440 CSS pixels available, a 700 px pane is narrow and a 1000 px pane is wide. This applies both when you shrink a single-pane window and when you split a larger window. The narrow default is initially 95%; the wide default retains your previous setting.
+
+The plugin updates the width as panes resize. Per-note widths still take precedence when enabled. With per-note widths disabled, the status bar and the default-width command change only the current pane's band. Turning the feature off restores the single default. Code-block widths remain independently configured.
+
 ### Pills mode
 
 Enable under **Settings → Control mode → Pills**. The status bar shows three buttons with your configured preset values. Click to apply. The button matching the currently applied width is highlighted; no button is active when the width is a custom value.

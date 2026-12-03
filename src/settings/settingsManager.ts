@@ -11,8 +11,10 @@ import {
 	PerNoteMode,
 	StatusBarValueDisplay,
 	WidthValue,
+	VALID_UNITS,
 } from "src/utility/config";
 import { setLocaleOverride } from "src/i18n/i18n";
+import { DEFAULT_PANE_THRESHOLD_PERCENT, normalizePaneThresholdPercent } from "src/utility/responsiveWidth";
 
 /**
  * Legacy keys carried by settings files from older plugin versions. Kept
@@ -46,6 +48,10 @@ export interface CustomNoteWidthSettings
 	language: string;
 	defaultWidth: number;
 	defaultWidthUnit: WidthUnit;
+	enableResponsiveWidth: boolean;
+	responsiveThresholdPercent: number;
+	narrowWidth: number;
+	narrowWidthUnit: WidthUnit;
 	sliderWidth: number;
 	yamlKey: string;
 	enableSlider: boolean;
@@ -79,6 +85,10 @@ export default class SettingsManager
 		language: "auto",
 		defaultWidth: 50,
 		defaultWidthUnit: '%',
+		enableResponsiveWidth: false,
+		responsiveThresholdPercent: DEFAULT_PANE_THRESHOLD_PERCENT,
+		narrowWidth: 95,
+		narrowWidthUnit: '%',
 		sliderWidth: 85,
 		yamlKey: "custom-width",
 		enableSlider: true,
@@ -307,6 +317,9 @@ export default class SettingsManager
 		delete rawObj['__proto__'];
 		delete rawObj['constructor'];
 		delete rawObj['prototype'];
+		// A pixel threshold from the early responsive build cannot be converted
+		// without a reference window. Keep its widths, but use the new default percentage.
+		delete rawObj.responsiveBreakpoint;
 		const loaded = rawObj as LoadedSettings;
 
 		// Migrate old settings format (10 settings) to new format (7 settings)
@@ -422,6 +435,17 @@ export default class SettingsManager
 		}
 
 		this.settings = Object.assign({}, this.DEFAULT_SETTINGS, loaded);
+
+		this.settings.enableResponsiveWidth = loaded.enableResponsiveWidth === true;
+		this.settings.responsiveThresholdPercent = normalizePaneThresholdPercent(loaded.responsiveThresholdPercent);
+		if (!VALID_UNITS.includes(this.settings.narrowWidthUnit))
+		{
+			this.settings.narrowWidthUnit = this.DEFAULT_SETTINGS.narrowWidthUnit;
+		}
+		if (!Number.isFinite(this.settings.narrowWidth))
+		{
+			this.settings.narrowWidth = this.DEFAULT_SETTINGS.narrowWidth;
+		}
 
 		// Apply locale override from saved language setting
 		setLocaleOverride(this.settings.language === "auto" ? null : this.settings.language);

@@ -207,7 +207,7 @@ export function widthValueToCss(wv: WidthValue, editorDiv: Element): string | nu
 	{
 		case '%':
 		{
-			const charWidth = getCharWidthSync();
+			const charWidth = getCharWidthSync(editorDiv);
 			if (!charWidth)
 			{
 				return null;

@@ -4,6 +4,7 @@ import { Command, ChangeNoteWidthCommand, ChangeDefaultNoteWidthCommand, ChangeA
 import { WidthUnit, WidthValue, VALID_UNITS, UnitConfig, PILLS_PRESET_COUNT } from "src/utility/config";
 import { COMMAND_IDS } from "src/utility/constants";
 import { t } from "src/i18n/i18n";
+import { getActiveMarkdownView } from "src/utility/utilities";
 
 /**
  * Interface representing the active commands.
@@ -138,7 +139,8 @@ export default class CommandsManager
 	 */
 	private commandCallback(commandAction: (wv: WidthValue) => void, modalTitle: string): void
 	{
-		const defaultUnit = this.plugin.settingsManager.getDefaultWidthUnit();
+		const pane = getActiveMarkdownView(this.plugin.app)?.containerEl;
+		const defaultUnit = this.plugin.noteWidthManager.getDefaultWidthForPane(pane).unit;
 		const unitConfigs = {} as Record<WidthUnit, UnitConfig>;
 		for (const u of VALID_UNITS)
 		{

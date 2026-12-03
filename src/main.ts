@@ -121,12 +121,12 @@ export default class CustomNoteWidth extends Plugin
 		this.app.workspace.onLayoutReady(() =>
 		{
 			if (this.unloaded) return;
-			this.noteWidthManager.applyWidthForLeaf();
+			this.noteWidthManager.refreshPaneWidths();
 			this.startupRaf = window.requestAnimationFrame(() =>
 			{
 				this.startupRaf = 0;
 				if (this.unloaded) return;
-				this.noteWidthManager.applyWidthForLeaf();
+				this.noteWidthManager.refreshPaneWidths();
 			});
 		});
 

@@ -110,6 +110,15 @@ const en: Translations = {
 	"settings.default_width.name": "Default width",
 	"settings.default_width.desc": "Set the default width ({{unit}}) for notes without a per-note width. Range: {{min}}\u2013{{max}}",
 
+	// Settings — Responsive width
+	"settings.responsive_width.name": "Responsive note width",
+	"settings.responsive_width.desc": "Use a separate default width in narrow panes. Per-note widths still take precedence.",
+	"settings.responsive_breakpoint.name": "Narrow pane threshold (%)",
+	"settings.responsive_breakpoint.desc": "Applies when responsive width is enabled. Use the narrow default below this share of the current display’s available width ({{min}}–{{max}}%).",
+	"settings.narrow_width.name": "Narrow pane width",
+	"settings.narrow_width.desc": "Default width for narrow panes. Range: {{min}}–{{max}} {{unit}}.",
+	"settings.wide_width.name": "Wide pane width",
+
 	// Settings — Range
 	"settings.unit_range.name": "{{unit}} range",
 	"settings.unit_range.desc": "Min and max for {{unit}} unit (absolute bounds: {{min}}\u2013{{max}}).",
@@ -218,6 +227,15 @@ const de: Translations = {
 	"settings.default_width.name": "Standardbreite",
 	"settings.default_width.desc": "Standardbreite ({{unit}}) f\u00FCr Notizen ohne individuelle Breite festlegen. Bereich: {{min}}\u2013{{max}}",
 
+	// Settings — Responsive width
+	"settings.responsive_width.name": "Responsive Notizbreite",
+	"settings.responsive_width.desc": "Eine eigene Standardbreite für schmale Ansichten verwenden. Individuelle Notizbreiten haben Vorrang.",
+	"settings.responsive_breakpoint.name": "Grenze für schmale Ansichten (%)",
+	"settings.responsive_breakpoint.desc": "Gilt bei aktivierter responsiver Notizbreite. Unterhalb dieses Anteils an der verfügbaren Bildschirmbreite gilt die schmale Standardbreite ({{min}}–{{max}} %).",
+	"settings.narrow_width.name": "Breite für schmale Ansichten",
+	"settings.narrow_width.desc": "Standardbreite für schmale Ansichten. Bereich: {{min}}–{{max}} {{unit}}.",
+	"settings.wide_width.name": "Breite für breite Ansichten",
+
 	// Settings — Range
 	"settings.unit_range.name": "{{unit}}-Bereich",
 	"settings.unit_range.desc": "Min und Max f\u00FCr die Einheit {{unit}} (absolute Grenzen: {{min}}\u2013{{max}}).",
@@ -325,6 +343,15 @@ const ru: Translations = {
 	"settings.default_width_unit.desc": "Выберите единицу для ширины по умолчанию (%, px или ch).",
 	"settings.default_width.name": "Ширина по умолчанию",
 	"settings.default_width.desc": "Установите ширину по умолчанию ({{unit}}) для заметок без индивидуальной ширины. Диапазон: {{min}}\u2013{{max}}",
+
+	// Settings — Responsive width
+	"settings.responsive_width.name": "Адаптивная ширина заметки",
+	"settings.responsive_width.desc": "Использовать отдельную ширину по умолчанию для узких панелей. Настройки отдельных заметок имеют приоритет.",
+	"settings.responsive_breakpoint.name": "Порог ширины панели (%)",
+	"settings.responsive_breakpoint.desc": "Когда адаптивная ширина включена, узкая ширина используется ниже этой доли доступной ширины текущего экрана ({{min}}–{{max}} %).",
+	"settings.narrow_width.name": "Ширина для узких панелей",
+	"settings.narrow_width.desc": "Ширина по умолчанию для узких панелей. Диапазон: {{min}}–{{max}} {{unit}}.",
+	"settings.wide_width.name": "Ширина для широких панелей",
 
 	// Settings — Range
 	"settings.unit_range.name": "Диапазон {{unit}}",
