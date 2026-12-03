@@ -17,7 +17,7 @@ Control the line width of every note in Obsidian: individually, per note, or glo
 - **Three width units**: `%`, `px`, `ch`
 - **Independent code block width**: so narrow prose and wide code can coexist
 - **Hotkey-ready commands** for every width operation
-- **Full English, German and Russian UI**
+- **Full English, German, Russian and Simplified Chinese UI**
 
 ## Installation
 
@@ -59,6 +59,8 @@ Enable under **Settings → Control mode → Pills**. The status bar shows three
 
 ## Settings
 
+使用简体中文：在插件设置的 **Language（语言）** 中选择 **简体中文**，或选择 **Auto（跟随 Obsidian）** 并将 Obsidian 的界面语言设为简体中文。切换后，重新启用插件可刷新命令面板中的命令名称。
+
 <details>
 <summary><strong>Click to see every setting</strong></summary>
 
@@ -66,7 +68,7 @@ Enable under **Settings → Control mode → Pills**. The status bar shows three
 
 | Setting | Description | Default |
 |---------|-------------|---------|
-| **Language** | Plugin UI language (Auto / English / Deutsch) | `Auto` |
+| **Language** | Plugin UI language (Auto / English / Deutsch / Русский / 简体中文) | `Auto` |
 | **Enable slider** | Shows the width control in the status bar | `on` |
 | **Control mode** | *Slider* (draggable) or *Pills* (three preset buttons) | `Slider` |
 | **Slider width** *(Slider mode)* | Horizontal size of the slider in pixels | `85` |

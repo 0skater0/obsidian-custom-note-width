@@ -90,7 +90,7 @@ export default class CustomNoteWidthSettingTab extends PluginSettingTab
 			{
 				for (const loc of SUPPORTED_LOCALES)
 				{
-					dropdown.addOption(loc.value, loc.label);
+					dropdown.addOption(loc.value, loc.value === "auto" ? t("settings.language.auto") : loc.label);
 				}
 				dropdown.setValue(this.plugin.settingsManager.getLanguage());
 				dropdown.onChange(async (value) =>
