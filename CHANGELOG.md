@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/).
 
+## 3.2.0 - 2026-12-03
+
+Adds a Simplified Chinese translation.
+
+### Added
+- **Simplified Chinese (简体中文) UI.** Every setting, command, notice and modal is translated. Pick it under *Settings → Custom Note Width → Language*, or leave the language on *Auto* with Obsidian set to Simplified Chinese. Thanks to @CST-Cat (#15).
+
+### Changed
+- The *Auto* entry in the language dropdown is now translated.
+- README explains how to switch the plugin language, and that command names update after re-enabling the plugin. The settings table now lists all four languages.
+
 ## 3.1.0 — 2026-09-28
 
 Makes the note width more robust against themes and other plugins, and adds a diagnostics report so a bug like #14 can be investigated with facts instead of guesses. Also folds in the unreleased 3.0.1 lint fixes.
