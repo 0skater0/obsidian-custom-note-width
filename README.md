@@ -59,7 +59,7 @@ Enable under **Settings → Control mode → Pills**. The status bar shows three
 
 ## Settings
 
-使用简体中文：在插件设置的 **Language（语言）** 中选择 **简体中文**，或选择 **Auto（跟随 Obsidian）** 并将 Obsidian 的界面语言设为简体中文。切换后，重新启用插件可刷新命令面板中的命令名称。
+To change the plugin language, pick one under **Language** in the plugin settings, or choose **Auto** to follow Obsidian's interface language. After switching, disable and re-enable the plugin so the command palette shows the new command names.
 
 <details>
 <summary><strong>Click to see every setting</strong></summary>
