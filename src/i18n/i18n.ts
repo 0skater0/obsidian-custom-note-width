@@ -1,7 +1,7 @@
 /**
  * Internationalization module.
  * Detects Obsidian's display language via moment.locale() and provides
- * translated strings. Supported locales: en, de, en-gb, ru.
+ * translated strings. Supported locales: en, de, en-gb, ru, zh-cn.
  * Supports an explicit locale override via setLocaleOverride().
  */
 
@@ -33,6 +33,7 @@ export const SUPPORTED_LOCALES: LocaleOption[] = [
 	{ value: "en", label: "English" },
 	{ value: "de", label: "Deutsch" },
 	{ value: "ru", label: "Русский" },
+	{ value: "zh-cn", label: "简体中文" },
 ];
 
 /**
@@ -83,6 +84,7 @@ const en: Translations = {
 
 	// Settings — Language
 	"settings.language.name": "Language",
+	"settings.language.auto": "Auto",
 	"settings.language.desc": "Choose the plugin language. 'Auto' uses Obsidian's language.",
 
 	// Settings — UI
@@ -369,6 +371,115 @@ const ru: Translations = {
 };
 
 // ============================
+// Simplified Chinese
+// ============================
+
+const zhCn: Translations = {
+	// Buttons
+	"button.cancel": "取消",
+	"button.apply": "应用",
+
+	// Commands
+	"command.change_note_width.name": "更改当前笔记的宽度",
+	"command.change_note_width.modal_title": "输入当前笔记的宽度",
+	"command.change_default_width.name": "更改默认笔记宽度",
+	"command.change_default_width.modal_title": "输入默认笔记宽度",
+	"command.change_all_width.name": "更改所有笔记的宽度",
+	"command.change_all_width.modal_title": "输入所有笔记的宽度",
+	"command.apply_pill_preset.name": "应用预设 {{index}}",
+	"command.create_diagnostics.name": "生成诊断报告",
+
+	// Notices
+	"notice.slider_too_large": "滑块宽度过大！",
+	"notice.local_overrides_cleared": "已移除 {{count}} 条本地笔记宽度设置。",
+	"notice.local_overrides_empty": "没有可移除的本地笔记宽度设置。",
+	"notice.yaml_key_forbidden": "不能使用此 YAML 属性名。",
+	"notice.diagnostics_created": "诊断报告已复制到剪贴板并保存到插件文件夹。请将报告附到 GitHub 问题中。",
+	"notice.diagnostics_failed": "无法写入诊断报告。请在开发者控制台查看详情。",
+	"modal.reset_overrides.title": "重置本地笔记宽度",
+	"modal.reset_overrides.desc": "有 {{count}} 篇笔记在本地保存了自定义宽度。请选择要重置的笔记。",
+	"modal.reset_overrides.search_placeholder": "按路径筛选…",
+	"modal.reset_overrides.select_all": "全选",
+	"modal.reset_overrides.empty_filter": "没有匹配的笔记。",
+	"modal.reset_overrides.remove": "移除 {{count}} 项",
+
+	// Progress modals
+	"progress.changing_keys": "正在更改所有笔记的 YAML 属性名…",
+	"progress.changing_values": "正在更新所有笔记的 YAML 宽度属性值…",
+
+	// Settings — Language
+	"settings.language.name": "语言",
+	"settings.language.auto": "跟随 Obsidian",
+	"settings.language.desc": "选择插件界面语言。「跟随 Obsidian」使用 Obsidian 的界面语言。",
+
+	// Settings — UI
+	"settings.enable_slider.name": "启用宽度控件",
+	"settings.enable_slider.desc": "在状态栏显示宽度控件。",
+	"settings.slider_width.name": "滑块宽度",
+	"settings.slider_width.desc": "调整滑块控件的宽度。",
+	"settings.statusbar_value.name": "状态栏宽度显示",
+	"settings.statusbar_value.desc": "选择如何在滑块旁显示当前宽度。",
+	"settings.statusbar_value.option.editable": "可编辑（输入框）",
+	"settings.statusbar_value.option.readonly": "只读（纯文本）",
+	"settings.statusbar_value.option.hidden": "隐藏（仅显示滑块）",
+	"settings.enable_statusbar_unit_selector.name": "在状态栏显示单位选择器",
+	"settings.enable_statusbar_unit_selector.desc": "在滑块旁显示单位下拉菜单（%、px、ch）。关闭后使用固定单位。",
+	"settings.control_mode.name": "控制方式",
+	"settings.control_mode.desc": "使用滑块调节宽度，或通过预设按钮快速切换。",
+	"settings.control_mode.slider": "滑块",
+	"settings.control_mode.pills": "预设按钮",
+	"settings.pill_preset.name": "预设 {{index}}",
+	"settings.pill_preset.desc": "设置此预设的宽度值和单位。",
+
+	// Settings — Width
+	"settings.default_width_unit.name": "默认宽度单位",
+	"settings.default_width_unit.desc": "选择默认宽度的单位（%、px 或 ch）。",
+	"settings.default_width.name": "默认宽度",
+	"settings.default_width.desc": "为未单独设置宽度的笔记指定默认宽度（{{unit}}）。范围：{{min}}–{{max}}。",
+
+	// Settings — Range
+	"settings.unit_range.name": "{{unit}} 范围",
+	"settings.unit_range.desc": "设置 {{unit}} 的最小值和最大值（允许范围：{{min}}–{{max}}）。",
+
+	// Settings — Per-Note
+	"settings.enable_per_note.name": "允许单独设置笔记宽度",
+	"settings.enable_per_note.desc": "启用后，每篇笔记都可以使用自己的宽度，而不必使用全局默认值。",
+	"settings.per_note_mode.name": "单篇笔记宽度的保存位置",
+	"settings.per_note_mode.desc": "「笔记属性」写入笔记的 YAML 属性；「本地」保存在插件中，不修改笔记文件；「仅当前视图」只在关闭笔记前有效。",
+	"settings.per_note_mode.option.frontmatter": "笔记属性（YAML）",
+	"settings.per_note_mode.option.local": "本地",
+	"settings.per_note_mode.option.view_only": "仅当前视图",
+	"settings.reset_local_overrides.name": "重置本地笔记宽度",
+	"settings.reset_local_overrides.desc": "移除在插件中为单篇笔记保存的宽度设置。",
+	"settings.reset_local_overrides.button": "重置",
+	"settings.yaml_key.name": "YAML 属性名",
+	"settings.yaml_key.desc": "用于保存单篇笔记宽度的 YAML 属性名。",
+
+	// Settings — Code Block
+	"settings.enable_code_block.name": "启用独立的代码块宽度",
+	"settings.enable_code_block.desc": "单独调整代码块宽度，不受编辑器宽度限制。",
+	"settings.code_block_unit.name": "代码块宽度单位",
+	"settings.code_block_unit.desc": "选择代码块宽度的单位（%、px 或 ch）。",
+	"settings.code_block_width.name": "代码块宽度",
+	"settings.code_block_width.desc": "设置代码块宽度（{{unit}}）。范围：{{min}}–{{max}}。",
+	"settings.reading_mode.name": "阅读视图",
+	"settings.reading_mode.desc": "在阅读视图中应用设置的代码块宽度。",
+	"settings.source_mode.name": "源码模式",
+	"settings.source_mode.desc": "在源码模式中应用设置的代码块宽度。",
+	"settings.live_preview.name": "实时预览",
+	"settings.live_preview.desc": "在实时预览中应用设置的代码块宽度。",
+
+	// Settings — Diagnostics
+	"settings.diagnostics.name": "诊断",
+	"settings.diagnostics.desc": "生成匿名诊断报告，以便在 GitHub 上报告问题。报告不会包含笔记正文、文件名或仓库路径。",
+	"settings.diagnostics.button": "生成诊断报告",
+
+	// Plugin info
+	"plugin.loaded": "已加载 {{name}} v{{version}}。",
+	"plugin.unloaded": "已卸载 {{name}} v{{version}}。",
+};
+
+// ============================
 // Locale registry
 // ============================
 
@@ -376,6 +487,7 @@ const translations: Record<string, Translations> = {
 	en,
 	de,
 	ru,
+	"zh-cn": zhCn,
 	"en-gb": en, // en-GB uses English translations
 };
 

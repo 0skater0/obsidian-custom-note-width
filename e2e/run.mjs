@@ -1232,6 +1232,33 @@ await test('BB02 - English locale renders "Language" label', async () => {
     await win.evaluate(() => window.app.plugins.plugins['custom-note-width'].settingsManager.loadSettings());
 }, win);
 
+await test('BB03 - Simplified Chinese settings and language options render', async () => {
+    try {
+        await saveSettings({ language: 'zh-cn' });
+        await win.evaluate(() => window.app.plugins.plugins['custom-note-width'].settingsManager.loadSettings());
+        await renderSettingsTab('zh-cn');
+        const names = await settingItemNames();
+        assert(names.includes('语言'), 'Chinese language label should appear');
+        assert(names.includes('默认宽度'), 'Chinese default width label should appear');
+        assert(names.includes('诊断'), 'Chinese diagnostics label should appear');
+        const options = await win.evaluate(() => {
+            const container = window.app.plugins.plugins['custom-note-width'].settingsTab.containerEl;
+            const select = container.querySelector('select:has(option[value="zh-cn"])');
+            return select && {
+                value: select.value,
+                chinese: select.selectedOptions[0]?.textContent,
+                auto: select.querySelector('option[value="auto"]')?.textContent,
+            };
+        });
+        assertEquals(options?.value, 'zh-cn', 'Chinese override should be selected');
+        assertEquals(options?.chinese, '简体中文', 'Simplified Chinese option should be available');
+        assertEquals(options?.auto, '跟随 Obsidian', 'Auto option should be translated');
+    } finally {
+        await saveSettings({ language: 'auto' });
+        await win.evaluate(() => window.app.plugins.plugins['custom-note-width'].settingsManager.loadSettings());
+    }
+}, win);
+
 // --- CC. 3-way split ---------------------------------------------------
 await test('CC01 - three simultaneous splits keep three different widths', async () => {
     await openNote('02 - Narrow (30%)'); await sleep(300);
