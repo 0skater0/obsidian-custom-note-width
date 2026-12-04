@@ -4,7 +4,7 @@ Thanks for considering a contribution. This document covers how to set up the pr
 
 ## Code of Conduct
 
-Everyone taking part in this project is expected to follow the [Code of Conduct](https://github.com/0skater0/.github/blob/main/CODE_OF_CONDUCT.md).
+Everyone taking part in this project is expected to follow the [Code of Conduct](https://github.com/0skater0/.github/blob/master/CODE_OF_CONDUCT.md).
 
 ## Ways to contribute
 
@@ -107,7 +107,7 @@ Keep the wording short, it has to fit the status bar and the settings tab. Nativ
 
 ## Pull requests
 
-1. Fork the repo and create a branch from `main`.
+1. Fork the repo and create a branch from `master`.
 2. Make your change and test it: `npm run lint` and `npm run build` must pass, and the end-to-end suite should too where you can run it.
 3. Open the PR and fill in the template. Describe *what* changed and *why*, and reference any related issue with `Closes #N`.
 4. Keep PRs small and focused, they are easier to review than large ones.
@@ -123,7 +123,7 @@ Write issues, pull request descriptions and replies to review comments yourself.
 
 ## Security
 
-Please don't report security problems in a public issue. Use GitHub's private vulnerability reporting on the repository's **Security** tab. The general policy is in the [security policy](https://github.com/0skater0/.github/blob/main/SECURITY.md).
+Please don't report security problems in a public issue. Use GitHub's private vulnerability reporting on the repository's **Security** tab. The general policy is in the [security policy](https://github.com/0skater0/.github/blob/master/SECURITY.md).
 
 ## License
 

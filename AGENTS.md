@@ -36,4 +36,4 @@ There are no unit tests. The e2e suite (`cd e2e && npm install && node run.mjs`)
 
 ## Before opening a PR
 
-`npm run lint` and `npm run build` pass. Branch from `main`, keep the PR small and focused, fill in the PR template. The description names the AI tool and what it did, see [AI-assisted contributions](CONTRIBUTING.md#ai-assisted-contributions). Write the description and review replies yourself.
+`npm run lint` and `npm run build` pass. Branch from `master`, keep the PR small and focused, fill in the PR template. The description names the AI tool and what it did, see [AI-assisted contributions](CONTRIBUTING.md#ai-assisted-contributions). Write the description and review replies yourself.
