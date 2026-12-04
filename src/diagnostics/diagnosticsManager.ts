@@ -322,7 +322,7 @@ export default class DiagnosticsManager
 			? container.querySelector<HTMLElement>(".markdown-preview-view")
 			: container.querySelector<HTMLElement>(".cm-scroller");
 
-		const wv = this.plugin.noteWidthManager.resolveWidthForFile(view.file);
+		const wv = this.plugin.noteWidthManager.resolveWidthForFile(view.file, container);
 		const desiredCss = editorDiv ? widthValueToCss(wv, editorDiv) : null;
 
 		const computedFileLineWidth = viewEl

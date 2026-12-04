@@ -8,6 +8,8 @@ import { validateWidthValue } from "src/utility/utilities";
  */
 export default class UIManager
 {
+	private appliedUnit?: WidthUnit;
+
 	/**
 	 * Constructs a new UIManager instance.
 	 * @param plugin - Reference to the CustomNoteWidth plugin.
@@ -148,6 +150,7 @@ export default class UIManager
 	 */
 	public setUnitSelector(unit: WidthUnit): void
 	{
+		this.appliedUnit = unit;
 		const selector = this.getUnitSelectorElement();
 		if (selector)
 		{
@@ -157,7 +160,7 @@ export default class UIManager
 
 	/**
 	 * Gets the currently selected unit from the unit selector.
-	 * Falls back to the default unit from settings if no selector is found.
+	 * Falls back to the applied unit when the selector is hidden.
 	 * @returns The currently selected WidthUnit.
 	 */
 	public getCurrentUnit(): WidthUnit
@@ -167,7 +170,7 @@ export default class UIManager
 		{
 			return selector.value as WidthUnit;
 		}
-		return this.plugin.settingsManager.getDefaultWidthUnit();
+		return this.appliedUnit ?? this.plugin.settingsManager.getDefaultWidthUnit();
 	}
 
 	/**
@@ -197,6 +200,6 @@ export default class UIManager
 		// element reflect the current note instead of the default. Without this,
 		// changing a status-bar setting resets the visible width until the next
 		// layout-change fires.
-		this.plugin.noteWidthManager.applyWidthForLeaf();
+		this.plugin.noteWidthManager.refreshPaneWidths();
 	}
 }

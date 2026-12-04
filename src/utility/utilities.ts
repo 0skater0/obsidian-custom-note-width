@@ -76,19 +76,13 @@ export function getEditorDivForView(view: MarkdownView, mode: string): Element |
 
 /**
  * Synchronously calculates and returns the width of a single character in the editor.
- * Identical to getCharWidth but with a synchronous signature.
+ * @param editorDiv - The pane editor or preview element to measure.
  * @returns The character width or null if unable to calculate.
  */
-export function getCharWidthSync(): number | null
+export function getCharWidthSync(editorDiv: Element): number | null
 {
-	const editorDiv = document.querySelector(classSelector(DOM_IDENTIFIERS.MARKDOWN_PREVIEW_VIEW)) || document.querySelector(classSelector(DOM_IDENTIFIERS.CM_SCROLLER));
-	if (!editorDiv)
-	{
-		console.error("Editor not found!", new Error().stack);
-		return null;
-	}
-	const editorFontFamily = window.getComputedStyle(editorDiv).fontFamily;
-	const editorFontSize = window.getComputedStyle(editorDiv).fontSize;
+	const doc = editorDiv.ownerDocument;
+	const styles = (doc.defaultView ?? window).getComputedStyle(editorDiv);
 	const canvas = createEl("canvas");
 	const context = canvas.getContext("2d");
 	if (!context)
@@ -96,7 +90,7 @@ export function getCharWidthSync(): number | null
 		console.error("Failed to get canvas context!", new Error().stack);
 		return null;
 	}
-	context.font = `${editorFontSize} ${editorFontFamily}`;
+	context.font = `${styles.fontSize} ${styles.fontFamily}`;
 	const metrics = context.measureText("m");
 	const charWidth = metrics.width;
 	canvas.remove();
